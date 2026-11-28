@@ -1,5 +1,5 @@
 SUMMARY = "AE400 Database Logger Service"
-PR = "r4"
+PR = "r5"
 DESCRIPTION = "Daemon for logging operational events and telemetry data to SQLite databases"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://Makefile;beginline=1;endline=10;md5=f2211fcfa57fcdbdbf88f58e06b25dc7"
