@@ -1,5 +1,5 @@
 SUMMARY = "AE400 system watchdog + black-box recorder"
-PR = "r0"
+PR = "r1"
 DESCRIPTION = "Pets the SoC hardware watchdog and records persistent resource \
 telemetry to diagnose and auto-recover from unattended SOM lockups."
 LICENSE = "MIT"
