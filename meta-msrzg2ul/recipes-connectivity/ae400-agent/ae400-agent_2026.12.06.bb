@@ -1,5 +1,5 @@
 SUMMARY = "AE400 phone app connection (relay agent)"
-PR = "r0"
+PR = "r1"
 DESCRIPTION = "Lets the AE400 phone app reach the unit from anywhere with no port \
 forwarding. The agent dials out to the Aspect Labs relay server over HTTPS, keeps \
 that connection open and passes the app's requests to the unit's own web server \
@@ -20,12 +20,22 @@ AE400_CLOUD_AGENT = "${TOPDIR}/../applications/cloud-agent"
 S = "${WORKDIR}"
 B = "${WORKDIR}/build"
 
+# Service account: the agent never runs as root. The service script uses
+# this account when the image has it and "nobody" on units that were updated
+# by bundle from an image without it.
+inherit useradd
+USERADD_PACKAGES = "${PN}"
+GROUPADD_PARAM:${PN} = "--system ae400agent"
+USERADD_PARAM:${PN} = "--system --no-create-home --home-dir /nonexistent \
+                        --shell /bin/false --gid ae400agent ae400agent"
+
 # Rebuild when the source in the AE400 tree changes.
 do_compile[file-checksums] += " \
     ${AE400_CLOUD_AGENT}/go.mod:True \
     ${AE400_CLOUD_AGENT}/cmd:True \
     ${AE400_CLOUD_AGENT}/internal:True \
 "
+do_install[file-checksums] += "${AE400_CLOUD_AGENT}/init.d/cloud-agent:True"
 
 do_configure[noexec] = "1"
 
@@ -54,9 +64,17 @@ do_compile() {
 
 do_install() {
     install -D -m 0755 ${B}/ae400-agent ${D}${bindir}/ae400-agent
+    install -D -m 0755 ${AE400_CLOUD_AGENT}/init.d/cloud-agent ${D}${sysconfdir}/init.d/cloud-agent
 }
 
-FILES:${PN} = "${bindir}/ae400-agent"
+# Note: do NOT inherit update-rc.d. /etc/init.d/ae400 starts the service
+# script after the gateway (start_companions), at boot and after a bundle
+# install, the same way as remote access and the MQTT bridge.
+
+FILES:${PN} = " \
+    ${bindir}/ae400-agent \
+    ${sysconfdir}/init.d/cloud-agent \
+"
 RDEPENDS:${PN} = "ca-certificates"
 
 # A static Go program, already stripped by the linker flags above.
